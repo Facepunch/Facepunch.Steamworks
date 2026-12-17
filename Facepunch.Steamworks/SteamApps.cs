@@ -162,6 +162,61 @@ namespace Steamworks
 		}
 
 		/// <summary>
+		/// Returns every branch of this app that Steam knows about, the default "public" branch included.
+		/// </summary>
+		public static IEnumerable<BetaInfo> Betas()
+		{
+			int available = 0;
+			int privateCount = 0;
+			var count = Internal.GetNumBetas( ref available, ref privateCount );
+
+			for ( int i = 0; i < count; i++ )
+			{
+				uint flags = 0;
+				uint buildId = 0;
+				uint lastUpdated = 0;
+
+				if ( !Internal.GetBetaInfo( i, ref flags, ref buildId, out var name, out var description, ref lastUpdated ) )
+					continue;
+
+				yield return new BetaInfo
+				{
+					Name = name,
+					Description = description,
+					BuildId = (int)buildId,
+					Flags = (BetaBranchFlags)flags,
+					LastUpdated = lastUpdated == 0 ? (DateTime?)null : Epoch.ToDateTime( lastUpdated )
+				};
+			}
+		}
+
+		/// <summary>
+		/// Selects the named branch as this app's active branch. The game may need to restart so Steam can update to it.
+		/// </summary>
+		/// <returns><see langword="true"/> if Steam accepted the branch.</returns>
+		public static bool SetActiveBeta( string name ) => Internal.SetActiveBeta( name );
+
+		/// <summary>
+		/// Tells Steam the quality preset the player has chosen. Steam includes it with the anonymous framerate
+		/// data players opt into sharing; it doesn't change anything in the game.
+		/// </summary>
+		public static void SetGamePerformanceSetting( GamePerformanceSetting setting ) => Internal.SetGamePerformanceSetting( setting );
+
+		/// <summary>
+		/// Tells Steam the resolution the game renders at. Steam includes it with the anonymous framerate data
+		/// players opt into sharing; it doesn't change anything in the game.
+		/// </summary>
+		public static void SetGameRenderResolution( int width, int height )
+		{
+			if ( width <= 0 )
+				throw new ArgumentOutOfRangeException( nameof( width ), width, "Width must be positive" );
+			if ( height <= 0 )
+				throw new ArgumentOutOfRangeException( nameof( height ), height, "Height must be positive" );
+
+			Internal.SetGameRenderResolution( (uint)width, (uint)height );
+		}
+
+		/// <summary>
 		/// Force verify game content on next launch.
 		/// <para>
 		/// If you detect the game is out-of-date (for example, by having the client detect a version mismatch with a server),

@@ -56,6 +56,8 @@ namespace Steamworks.Ugc
 		public Query RankedByLifetimeAveragePlaytime() { queryType = UGCQuery.RankedByLifetimeAveragePlaytime; return this; }
 		public Query RankedByPlaytimeSessionsTrend() { queryType = UGCQuery.RankedByPlaytimeSessionsTrend; return this; }
 		public Query RankedByLifetimePlaytimeSessions() { queryType = UGCQuery.RankedByLifetimePlaytimeSessions; return this; }
+		public Query RankedByNumParentItems() { queryType = UGCQuery.RankedByNumParentItems; return this; }
+		public Query RankedByNumParentCollections() { queryType = UGCQuery.RankedByNumParentCollections; return this; }
 
 		#region UserQuery
 

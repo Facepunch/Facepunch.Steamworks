@@ -304,7 +304,19 @@ namespace Steamworks
 		/// <summary>
 		/// Gets whether or not Steam itself is running on the Steam Deck.
 		/// </summary>
-		public static bool IsRunningOnSteamDeck => Internal.IsSteamRunningOnSteamDeck();
+		[Obsolete( "Use SteamHardwareType, which also tells apart the Steam Machine and Steam Frame" )]
+		public static bool IsRunningOnSteamDeck => SteamHardwareType == SteamHardwareType.SteamDeck;
+
+		/// <summary>
+		/// Gets which Steam hardware Steam is running on, or <see cref="SteamHardwareType.None"/> if it isn't Steam hardware.
+		/// Valve recommends this for analytics, support and diagnostics, not for choosing what the game does.
+		/// </summary>
+		public static SteamHardwareType SteamHardwareType => Internal.IsRunningOnSteamHardware();
+
+		/// <summary>
+		/// Gets whether the game is running under the Proton compatibility layer on Linux.
+		/// </summary>
+		public static bool IsRunningUnderProton => Internal.IsRunningUnderProton();
 
 
 		/// <summary>

@@ -186,7 +186,14 @@ namespace Steamworks
 			Buffer.MemoryCopy( (void*)ptr, (void*)copyPtr, size, size );
 
 			var messages = stackalloc NetMsg*[connectionCount];
-			var messageNumberOrResults = stackalloc long[results != null ? connectionCount : 0];
+
+			// Steam only writes results when given an array for them
+			long* messageNumberOrResults = null;
+			if ( results != null )
+			{
+				var resultsBuffer = stackalloc long[connectionCount];
+				messageNumberOrResults = resultsBuffer;
+			}
 
 			for ( var i = 0; i < connectionCount; i++ )
 			{
@@ -198,7 +205,8 @@ namespace Steamworks
 				messages[i]->FreeDataPtr = BufferManager.FreeFunctionPointer;
 			}
 
-			SteamNetworkingSockets.Internal.SendMessages( connectionCount, messages, messageNumberOrResults );
+			// Steam takes every message, freeing any that fail, as it did before bDeleteFailedMessages existed
+			SteamNetworkingSockets.Internal.SendMessages( connectionCount, messages, messageNumberOrResults, true );
 
 			if (results == null)
 				return;
@@ -209,11 +217,27 @@ namespace Steamworks
 				{
 					results[i] = (Result)( -messageNumberOrResults[i] );
 				}
+				else if ( messageNumberOrResults[i] == 0 )
+				{
+					// Not attempted: an earlier message to the same connection failed, so report that failure
+					results[i] = EarlierFailure( connections, results, i );
+				}
 				else
 				{
 					results[i] = Result.OK;
 				}
 			}
+		}
+
+		private static Result EarlierFailure( Connection[] connections, Result[] results, int index )
+		{
+			for ( var i = index - 1; i >= 0; i-- )
+			{
+				if ( connections[i] == connections[index] && results[i] != Result.OK )
+					return results[i];
+			}
+
+			return Result.Fail;
 		}
 
 		/// <summary>

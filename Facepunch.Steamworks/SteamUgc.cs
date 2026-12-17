@@ -188,6 +188,65 @@ namespace Steamworks
 		public static void ResumeDownloads() => Internal.SuspendDownloads(false);
 
 		/// <summary>
+		/// Gets the items the user is subscribed to.
+		/// </summary>
+		/// <param name="includeDisabledLocally">Whether to include items disabled with <see cref="SetItemsDisabledLocally"/>.</param>
+		public static PublishedFileId[] GetSubscribedItems( bool includeDisabledLocally = false )
+		{
+			var count = Internal.GetNumSubscribedItems( includeDisabledLocally );
+			var items = new PublishedFileId[count];
+			count = Internal.GetSubscribedItems( items, count, includeDisabledLocally );
+			if ( count < items.Length )
+				Array.Resize( ref items, (int)count );
+			return items;
+		}
+
+		/// <summary>
+		/// Disables or enables subscribed items on this machine only. Disabled items stay subscribed,
+		/// but <see cref="GetSubscribedItems"/> leaves them out unless asked for them.
+		/// </summary>
+		/// <returns><see langword="true"/> if Steam accepted the change.</returns>
+		public static bool SetItemsDisabledLocally( PublishedFileId[] items, bool disabled )
+		{
+			if ( items == null )
+				throw new ArgumentNullException( nameof( items ) );
+
+			return Internal.SetItemsDisabledLocally( items, (uint)items.Length, disabled );
+		}
+
+		/// <summary>
+		/// Sets the order subscribed items load in on this machine. Items left out of the list are sorted by when they were subscribed to.
+		/// </summary>
+		/// <returns><see langword="true"/> if Steam accepted the order.</returns>
+		public static bool SetSubscriptionsLoadOrder( PublishedFileId[] items )
+		{
+			if ( items == null )
+				throw new ArgumentNullException( nameof( items ) );
+
+			return Internal.SetSubscriptionsLoadOrder( items, (uint)items.Length );
+		}
+
+		/// <summary>
+		/// Gets the items downloaded on this machine, subscribed or not.
+		/// </summary>
+		public static PublishedFileId[] GetDownloadedItems()
+		{
+			var count = Internal.GetNumDownloadedItems();
+			var items = new PublishedFileId[count];
+			count = Internal.GetDownloadedItems( items, count );
+			if ( count < items.Length )
+				Array.Resize( ref items, (int)count );
+			return items;
+		}
+
+		/// <summary>
+		/// Tells Steam it no longer needs to keep a downloaded item in its cache on this machine,
+		/// unless another user on this machine is subscribed to it.
+		/// </summary>
+		/// <returns><see langword="true"/> if Steam accepted the request.</returns>
+		public static bool MarkDownloadedItemAsUnused( PublishedFileId item ) => Internal.MarkDownloadedItemAsUnused( item );
+
+		/// <summary>
 		/// Show the app's latest Workshop EULA to the user in an overlay window, where they can accept it or not.
 		/// </summary>
 		public static bool ShowWorkshopEula()

@@ -88,7 +88,8 @@ namespace Steamworks.Data
 			message->IdxLane = laneIndex;
 
 			long messageNumber = 0;
-			SteamNetworkingSockets.Internal.SendMessages( 1, &message, &messageNumber );
+			// Steam takes every message, freeing any that fail, as it did before bDeleteFailedMessages existed
+			SteamNetworkingSockets.Internal.SendMessages( 1, &message, &messageNumber, true );
 
 			return messageNumber >= 0
 				? Result.OK

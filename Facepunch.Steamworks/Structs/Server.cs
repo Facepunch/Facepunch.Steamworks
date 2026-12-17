@@ -29,6 +29,16 @@ namespace Steamworks.Data
 		public int ConnectionPort { get; set; }
 		public int QueryPort { get; set; }
 
+		/// <summary>
+		/// The number of the user's friends playing on this server now.
+		/// </summary>
+		public int CurrentFriendCount { get; set; }
+
+		/// <summary>
+		/// The number of the user's friends who have ever played on this server.
+		/// </summary>
+		public int TotalFriendCount { get; set; }
+
 		string[] _tags;
 
 		/// <summary>
@@ -72,7 +82,9 @@ namespace Steamworks.Data
 				LastTimePlayed = item.TimeLastPlayed,
 				Version = item.ServerVersion,
 				TagString = item.GameTagsUTF8(),
-				SteamId = item.SteamID
+				SteamId = item.SteamID,
+				CurrentFriendCount = item.CurrentFriendCount,
+				TotalFriendCount = item.TotalFriendCount
 			};
 		}
 

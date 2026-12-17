@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<AssemblyName>Facepunch.Steamworks.Win64</AssemblyName>
-		<TargetFrameworks>net46;netstandard2.1;net6.0</TargetFrameworks>
+		<TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
 		<DefineConstants>$(DefineConstants);PLATFORM_WIN64;PLATFORM_WIN;PLATFORM_64</DefineConstants>
 
 
@@ -14,7 +14,6 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<FrameworkPathOverride Condition="'$(TargetFramework)' == 'net40'">C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.0\Profile\Client</FrameworkPathOverride>
 		<Authors>Garry Newman</Authors>
 		<PackageId>Facepunch.Steamworks</PackageId>
 		<PackageDescription>Steamworks implementation with an emphasis on making things easy. For Windows x64.</PackageDescription>
@@ -42,12 +41,12 @@
 
 	<Import Project="Facepunch.Steamworks.targets" />
 
-  <Target Name="BuildUnityOutput" AfterTargets="PostBuildEvent" Condition="'$(TargetFramework)' == 'net46'">
+  <Target Name="BuildUnityOutput" AfterTargets="PostBuildEvent" Condition="'$(TargetFramework)' == 'netstandard2.1'">
     <MSBuild Projects="$(MSBuildProjectDirectory)\Facepunch.Steamworks.Win32.csproj"
-             Properties="Configuration=$(Configuration);TargetFramework=net46"
+             Properties="Configuration=$(Configuration);TargetFramework=netstandard2.1"
              Targets="Build" />
     <MSBuild Projects="$(MSBuildProjectDirectory)\Facepunch.Steamworks.Posix.csproj"
-             Properties="Configuration=$(Configuration);TargetFramework=net46"
+             Properties="Configuration=$(Configuration);TargetFramework=netstandard2.1"
              Targets="Build" />
 
     <ItemGroup>
@@ -57,9 +56,9 @@
           DestinationFiles="@(UnityPluginFiles->'$(BaseOutputPath)$(Configuration)\Unity\%(RecursiveDir)%(Filename)%(Extension)')" />
 
     <ItemGroup>
-      <Net46Assemblies Include="$(BaseOutputPath)$(Configuration)\net46\Facepunch.Steamworks.*" />
+      <UnityAssemblies Include="$(BaseOutputPath)$(Configuration)\netstandard2.1\Facepunch.Steamworks.*.dll;$(BaseOutputPath)$(Configuration)\netstandard2.1\Facepunch.Steamworks.*.pdb;$(BaseOutputPath)$(Configuration)\netstandard2.1\Facepunch.Steamworks.*.xml" />
     </ItemGroup>
-    <Copy SourceFiles="@(Net46Assemblies)"
+    <Copy SourceFiles="@(UnityAssemblies)"
           DestinationFolder="$(BaseOutputPath)$(Configuration)\Unity\" />
   </Target>
 

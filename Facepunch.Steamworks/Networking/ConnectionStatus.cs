@@ -21,13 +21,20 @@ namespace Steamworks.Data
 		internal int cbPendingReliable; // m_cbPendingReliable int
 		internal int cbSentUnackedReliable; // m_cbSentUnackedReliable int
 		internal long ecQueueTime; // m_usecQueueTime SteamNetworkingMicroseconds
-		[MarshalAs( UnmanagedType.ByValArray, SizeConst = 16, ArraySubType = UnmanagedType.U4 )]
-		internal uint[] reserved; // reserved uint32 [16]
+		internal int usecMaxJitter; // m_usecMaxJitter int32
+		[MarshalAs( UnmanagedType.ByValArray, SizeConst = 15, ArraySubType = UnmanagedType.U4 )]
+		internal uint[] reserved; // reserved uint32 [15]
 
 		/// <summary>
 		/// Current ping (ms)
 		/// </summary>
 		public int Ping => ping;
+
+		/// <summary>
+		/// Highest packet jitter (microseconds) since the connection's status was last read, or a negative value if there's no data.
+		/// Reading the status resets it, so read it from one place only. Not every connection can measure jitter.
+		/// </summary>
+		public int MaxJitter => usecMaxJitter;
 
 		/// <summary>
 		/// Outgoing packets per second
