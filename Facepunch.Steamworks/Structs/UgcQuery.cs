@@ -230,6 +230,11 @@ namespace Steamworks.Ugc
 				SteamUGC.Internal.SetMatchAnyTag( handle, matchAnyTag.Value );
 			}
 
+			if ( !string.IsNullOrEmpty( language ) )
+			{
+				SteamUGC.Internal.SetLanguage( handle, language );
+			}
+
 			if ( trendDays.HasValue )
 			{
 				SteamUGC.Internal.SetRankedByTrendDays( handle, (uint)trendDays.Value );
