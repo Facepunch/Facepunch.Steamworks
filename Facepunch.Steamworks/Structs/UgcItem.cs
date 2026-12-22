@@ -108,6 +108,12 @@ namespace Steamworks.Ugc
         /// The number of downvotes of this item
         /// </summary>
         public uint VotesDown => details.VotesDown;
+
+		/// <summary>
+		/// The total size in bytes of the item's files, excluding the preview. Available without downloading the item.
+		/// </summary>
+		public ulong TotalFilesSize => details.TotalFilesSize;
+
 		/// <summary>
 		/// Dependencies/children of this item or collection, available only from WithDependencies(true) queries
 		/// </summary>
